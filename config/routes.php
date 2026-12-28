@@ -57,6 +57,12 @@ return static function (RouteBuilder $routes) {
          */
         $builder->connect('/pages/*', 'Pages::display');
 
+        // Payment gateway; the /AtomPay URLs are kept for existing integrations.
+        $builder->connect('/pay', ['controller' => 'AtomPay', 'action' => 'index']);
+        $builder->connect('/response', ['controller' => 'AtomPay', 'action' => 'response']);
+        $builder->connect('/AtomPay', ['controller' => 'AtomPay', 'action' => 'index']);
+        $builder->connect('/AtomPay/response', ['controller' => 'AtomPay', 'action' => 'response']);
+
         /*
          * Connect catchall routes for all controllers.
          *

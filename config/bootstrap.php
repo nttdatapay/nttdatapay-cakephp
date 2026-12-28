@@ -37,8 +37,9 @@ use Cake\Core\Configure\Engine\PhpConfig;
 use Cake\Database\TypeFactory;
 use Cake\Database\Type\StringType;
 use Cake\Datasource\ConnectionManager;
-use Cake\Error\ConsoleErrorHandler;
-use Cake\Error\ErrorHandler;
+use Cake\Error\ErrorTrap;
+use Cake\Error\ExceptionTrap;
+use Cake\Error\Renderer\ConsoleExceptionRenderer;
 use Cake\Http\ServerRequest;
 use Cake\Log\Log;
 use Cake\Mailer\Mailer;
@@ -47,26 +48,15 @@ use Cake\Routing\Router;
 use Cake\Utility\Security;
 
 /*
- * See https://github.com/josegonzalez/php-dotenv for API details.
- *
- * Uncomment block of code below if you want to use `.env` file during development.
- * You should copy `config/.env.example` to `config/.env` and set/modify the
- * variables as required.
- *
- * The purpose of the .env file is to emulate the presence of the environment
- * variables like they would be present in production.
- *
- * If you use .env files, be careful to not commit them to source control to avoid
- * security risks. See https://github.com/josegonzalez/php-dotenv#general-security-information
- * for more information for recommended practices.
-*/
-// if (!env('APP_NAME') && file_exists(CONFIG . '.env')) {
-//     $dotenv = new \josegonzalez\Dotenv\Loader([CONFIG . '.env']);
-//     $dotenv->parse()
-//         ->putenv()
-//         ->toEnv()
-//         ->toServer();
-// }
+ * Load config/.env (git-ignored) if present. Variables already set by the
+ * server or shell keep priority over the file.
+ */
+if (file_exists(CONFIG . '.env')) {
+    (new \josegonzalez\Dotenv\Loader([CONFIG . '.env']))
+        ->skipExisting()
+        ->parse()
+        ->putenv();
+}
 
 /*
  * Read configuration file and inject configuration into various
@@ -89,6 +79,11 @@ try {
  */
 if (file_exists(CONFIG . 'app_local.php')) {
     Configure::load('app_local', 'default');
+}
+
+Configure::load('atompay', 'default');
+if (file_exists(CONFIG . 'atompay_local.php')) {
+    Configure::load('atompay_local', 'default');
 }
 
 /*
@@ -123,11 +118,12 @@ ini_set('intl.default_locale', Configure::read('App.defaultLocale'));
  * Register application error and exception handlers.
  */
 $isCli = PHP_SAPI === 'cli';
+(new ErrorTrap(Configure::read('Error')))->register();
+$exceptionConfig = (array)Configure::read('Error');
 if ($isCli) {
-    (new ConsoleErrorHandler(Configure::read('Error')))->register();
-} else {
-    (new ErrorHandler(Configure::read('Error')))->register();
+    $exceptionConfig['exceptionRenderer'] = ConsoleExceptionRenderer::class;
 }
+(new ExceptionTrap($exceptionConfig))->register();
 
 /*
  * Include the CLI bootstrap overrides.
