@@ -1,43 +1,54 @@
-# CakePHP specific files #
-##########################
+# Dependencies (install with `composer install`)
+/vendor/
+
+# Local configuration and credentials
 /config/app_local.php
+/config/atompay_local.php
 /config/.env
+/config/.env.*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Runtime files
 /logs/*
+!/logs/empty
 /tmp/*
-/vendor/*
+!/tmp/empty
+*.log
+*.sqlite
 
-# OS generated files #
-######################
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-Icon?
-ehthumbs.db
-Thumbs.db
-.directory
+# Internal tests, not shipped with the kit
+/tests/
+/phpunit.xml.dist
+/TEST_REPORT.md
 
-# Tool specific files #
-#######################
-# PHPUnit
+# Test output
+/build/
+/coverage/
 .phpunit.result.cache
-# vim
+
+# Archives and backups
+*.zip
+*.tar.gz
+*.bak
+*-backup/
+
+# Stock cakephp/app repository templates and CI workflow, not part of the kit
+/.github/
+
+# Editors and operating systems
+.DS_Store
+._*
+Thumbs.db
 *~
 *.swp
 *.swo
-# sublime text & textmate
+.idea/
+.vscode/
 *.sublime-*
-*.stTheme.cache
-*.tmlanguage.cache
-*.tmPreferences.cache
-# Eclipse
-.settings/*
-# JetBrains, aka PHPStorm, IntelliJ IDEA
-.idea/*
-# NetBeans
-nbproject/*
-# Visual Studio Code
-.vscode
-# Sass preprocessor
-.sass-cache/
+.settings/
+nbproject/
+.claude/

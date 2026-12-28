@@ -16,6 +16,10 @@ declare(strict_types=1);
  */
 namespace App;
 
+use App\Service\AtomPay\AtomGcmCryptoService;
+use App\Service\AtomPay\AtomOAuthService;
+use App\Service\AtomPay\AtomPayService;
+use App\Service\AtomPay\AtomResponseService;
 use Cake\Core\Configure;
 use Cake\Core\ContainerInterface;
 use Cake\Datasource\FactoryLocator;
@@ -132,6 +136,12 @@ class Application extends BaseApplication
      */
     public function services(ContainerInterface $container): void
     {
+        $container->add(AtomGcmCryptoService::class);
+        $container->add(AtomOAuthService::class);
+        $container->add(AtomPayService::class)
+            ->addArguments([AtomGcmCryptoService::class, AtomOAuthService::class]);
+        $container->add(AtomResponseService::class)
+            ->addArgument(AtomGcmCryptoService::class);
     }
 
     /**
